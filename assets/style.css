@@ -388,6 +388,50 @@ details[open] .detail { animation: open 260ms ease both; }
     scroll-margin-top: 2rem;
 }
 .post-body a { text-decoration-color: var(--accent); }
+.post-body code { font-family: var(--mono); font-size: 0.8em; }
+.post-body pre { margin: 1.2rem 0; overflow-x: auto; }
+.post-body .table-wrap { margin: 1.6rem 0; overflow-x: auto; }
+.post-body table { width: 100%; border-collapse: collapse; font-size: 0.85em; line-height: 1.4; }
+.post-body th { font-family: var(--mono); font-size: 0.7em; font-weight: 400; color: var(--soft); text-align: left; }
+.post-body th, .post-body td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.post-body td:not(:first-child), .post-body th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.post-body .fn {
+    padding: 0 0.15em;
+    color: var(--accent);
+    font-size: 0.65em;
+    line-height: 0;
+    vertical-align: super;
+    cursor: pointer;
+}
+.post-body .fn:has(+ .sn-toggle:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.post-body .sn-toggle { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.post-body .sidenote {
+    display: none;
+    margin: 0.9rem 0 1rem 1.25rem;
+    color: var(--soft);
+    font-size: 1rem;
+    line-height: 1.45;
+}
+.post-body .sidenote .n { margin-right: 0.15em; font-size: 0.7em; vertical-align: super; line-height: 0; }
+.post-body .sidenote a { color: inherit; text-decoration-color: var(--rule); }
+.post-body .sn-toggle:checked + .sidenote,
+.post-body .table-wrap:has(.sn-toggle:checked) + .sidenote { display: block; }
+.post-body .refs { padding: 0; list-style: none; color: var(--soft); font-size: 1rem; line-height: 1.45; }
+.post-body .refs li + li { margin-top: 0.7rem; }
+
+/* Wide enough for a 13rem margin column right of the 40rem article. */
+@media (width >= 86em) {
+    .post-body .fn { cursor: default; }
+    .post-body .sidenote {
+        display: block;
+        float: right;
+        clear: right;
+        width: 13rem;
+        margin: 0.3rem -16rem 0.8rem 0;
+        font-size: 0.9rem;
+    }
+    .post-body div.sidenote { margin-top: -4.25rem; }
+}
 
 @media (max-width: 77.5em) {
     .detail { margin-left: 0; }

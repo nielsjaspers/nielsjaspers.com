@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How I had AI agents fine-tune Whisper for Frisian, what they got wrong, and how I checked that the numbers hold up.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.nielsjaspers.com/writing/teaching-whisper-frisian.html">
+    <meta name="author" content="Niels Jaspers">
+    <meta property="og:title" content="Teaching Whisper Frisian">
+    <meta property="og:description" content="How I had AI agents fine-tune Whisper for Frisian, what they got wrong, and how I checked that the numbers hold up.">
+    <meta property="og:url" content="https://www.nielsjaspers.com/writing/teaching-whisper-frisian.html">
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2026-12-07">
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192x192.png">
+    <title>Teaching Whisper Frisian · niels jaspers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Spline+Sans+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="post-wrap">
+    <aside class="post-gutter">
+        <header class="post-bar">
+            <a href="../index.html" class="name-sm">niels jaspers</a>
+        </header>
+        <a class="back" href="../index.html"><svg class="i" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> home</a>
+        <dl>
+            <div><dt>published</dt><dd><time datetime="2026-12-07">7 december 2026</time></dd></div>
+            <div><dt>length</dt><dd>11 min</dd></div>
+            <div class="read"><dt>read</dt><dd><span data-progress-pct>0%</span><span class="read__track" aria-hidden="true"><span data-progress-bar></span></span></dd></div>
+        </dl>
+        <nav aria-label="sections">
+            <p class="gutter-label">sections</p>
+            <ol class="toc"><li><a href="#sixty-percent">Sixty percent wrong</a></li><li><a href="#too-good">Too good to be true?</a></li><li><a href="#what-broke">What broke</a></li><li><a href="#why">Why it beats bigger models</a></li><li><a href="#the-best-model">The model I can't share</a></li><li><a href="#agents">How far did the agents get?</a></li><li><a href="#try-it">Try it</a></li><li><a href="#references">References</a></li></ol>
+        </nav>
+    </aside>
+    <div class="post-pane" role="region" tabindex="0" aria-label="article">
+        <article class="post" data-post>
+            <h1>Teaching Whisper Frisian</h1>
+            <div class="post-body"><p>I just finished a premaster in speech technology, and I wanted to build something fun with it. Something with an actual use case, that could also show me how far frontier LLMs have come at doing research and development on their own.</p>
+
+                <p>So I set a goal: take open Frisian datasets with permissive licenses, fine-tune a speech model on them, and see how far we could get. Claude Code and Codex did the development: the code, the training runs, and most of the literature search. I read the papers alongside it, asked about its choices, and made the calls on data, evaluation, and what to publish.</p>
+
+                <p>There was one catch from the start. Whisper, OpenAI's speech model and the one this project builds on, doesn't support Frisian.<label class="fn" for="sn-1">1</label><input type="checkbox" class="sn-toggle" id="sn-1"><span class="sidenote"><span class="n">1</span> Alec Radford et al., <a href="https://arxiv.org/abs/2212.04356">Robust Speech Recognition via Large-Scale Weak Supervision</a> (2022)</span> Frisian isn't in its list of languages. So every time we train or transcribe, we tell Whisper it's listening to Dutch, and it learns Frisian anyway. Please don't tell anyone from Friesland.</p>
+
+                <p>After a week, the result was better than I expected. On full recordings of Frisian conversation, the public models I tested get 58 to 62% of the words wrong. Ours gets 19.3% wrong.</p>
+
+                <h2 id="sixty-percent">Sixty percent wrong</h2>
+
+                <p>There are already a few public Frisian models. On their usual benchmark, they look good. They get 13 to 15% of the words wrong on Common Voice, a dataset of volunteers reading sentences off a screen.<label class="fn" for="sn-2">2</label><input type="checkbox" class="sn-toggle" id="sn-2"><span class="sidenote"><span class="n">2</span> Rosana Ardila et al., <a href="https://arxiv.org/abs/1912.06670">Common Voice: A Massively-Multilingual Speech Corpus</a> (2020). This project uses the Frisian part of Common Voice 22.</span></p>
+
+                <p>But when we get to real conversations, in this case recordings of doctors and patients talking in Frisian (role-played, so no real patients), the same models get 54 to 66% of the words wrong. More than half of every transcription would be wrong.</p>
+
+                <p>This matches an earlier warning: the ICASSP paper behind one of these models found that its accuracy drops a lot on dialectal Frisian, and that testing only on standard read speech gives too rosy a picture of real-world performance.<label class="fn" for="sn-3">3</label><input type="checkbox" class="sn-toggle" id="sn-3"><span class="sidenote"><span class="n">3</span> Reihaneh Amooie et al., <a href="https://doi.org/10.1109/ICASSP49660.2025.10889692">Enhancing Standard and Dialectal Frisian ASR</a> (ICASSP 2025)</span></p>
+
+                <p>Reading a sentence out loud and having a conversation are very different things. People hesitate, restart sentences, and say "uh" a lot. Frisian speakers add another thing. Most of them are bilingual, and in conversation they often switch to Dutch.<label class="fn" for="sn-4">4</label><input type="checkbox" class="sn-toggle" id="sn-4"><span class="sidenote"><span class="n">4</span> Qinyi Wang et al., <a href="https://arxiv.org/abs/1906.08003">Code-Switching Detection Using ASR-Generated Language Posteriors</a> (Interspeech 2019)</span> This can be for a single word, or sometimes halfway through a sentence. A model that has mostly heard careful, read-aloud Frisian has no idea what to do with that.</p>
+
+                <p>So the model had to hear conversations. The only openly licensed corpus of spoken Frisian conversation is FRIS, the doctor-patient role-plays above, which gives about 21 hours to train on.<label class="fn" for="sn-5">5</label><input type="checkbox" class="sn-toggle" id="sn-5"><span class="sidenote"><span class="n">5</span> Juvoly, <a href="https://huggingface.co/datasets/Juvoly/Frisian-dialogue">Project FRIS Frisian dialogue corpus</a> (2025), CC BY-SA 4.0</span> We combined it with about 40 hours of Common Voice and fine-tuned all 809 million weights of <a href="https://huggingface.co/openai/whisper-large-v3-turbo">whisper-large-v3-turbo</a> on it. Training took about 9 hours on my MacBook (M5 Pro, 48 GB). This is how it compares, as word error rate (lower is better):</p>
+
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Test set</th><th>Best public model</th><th>Ours</th></tr></thead>
+                    <tbody>
+                        <tr><td>Common Voice, read sentences</td><td>13.4%</td><td>10.0%</td></tr>
+                        <tr><td>FRIS, short conversation clips</td><td>54.1%</td><td>20.5%</td></tr>
+                        <tr><td>FRIS, 24 full recordings (4.6 h)</td><td>57.8%</td><td>19.3%</td></tr>
+                        <tr><td>Boarnsterhim, home interviews<label class="fn" for="sn-6">6</label><input type="checkbox" class="sn-toggle" id="sn-6"></td><td>55.3%</td><td>34.5%</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <div class="sidenote"><span class="n">6</span> Our model was never trained on Boarnsterhim. It's a test on speakers, a setting, and transcribers it has never seen in any form.</div>
+
+                <p>The public models tested are two wav2vec2 models, one of them from an ICASSP 2025 paper, an earlier Whisper fine-tune, and Meta's Omnilingual ASR, a 7.8 billion parameter model that covers more than 1,600 languages.<label class="fn" for="sn-7">7</label><input type="checkbox" class="sn-toggle" id="sn-7"><span class="sidenote"><span class="n">7</span> In order of mention: <a href="https://huggingface.co/greenw0lf/wav2vec2-large-xls-r-1b-frisian">greenw0lf XLS-R 1B</a>; Reihaneh Amooie et al., <a href="https://doi.org/10.1109/ICASSP49660.2025.10889692">Enhancing Standard and Dialectal Frisian ASR</a> (ICASSP 2025); <a href="https://huggingface.co/bartelds/whisper-large-v3-turbo-fy-cv22">bartelds Whisper turbo</a>; Omnilingual ASR team, <a href="https://arxiv.org/abs/2511.09690">Omnilingual ASR</a> (2025)</span></p>
+
+                <h2 id="too-good">Too good to be true?</h2>
+
+                <p>When a side project beats published models, including one from Meta, the most likely explanation is a broken test. So I went hard on verifying the numbers, ours and theirs, before believing any of them. Every choice about our models was made on a separate dev set, never on the test set. Decoding uses no language model, so it's recognizer against recognizer. And a difference between two of our own model versions only counted once it survived a paired bootstrap.<label class="fn" for="sn-8">8</label><input type="checkbox" class="sn-toggle" id="sn-8"><span class="sidenote"><span class="n">8</span> Maximilian Bisani and Hermann Ney, <a href="https://doi.org/10.1109/ICASSP.2004.1326009">Bootstrap Estimates for Confidence Intervals in ASR Performance Evaluation</a> (ICASSP 2004)</span></p>
+
+                <p>The first problem showed up before anything was trained. FRIS comes with its own train and test split, and every speaker in its test set also appears in its training set. A model trained on that split gets tested on voices it already knows. So on day one, we regrouped the recordings by doctor and patient and moved whole groups into the test set. None of those speakers are heard during training, and every number in this post uses that split.<label class="fn" for="sn-9">9</label><input type="checkbox" class="sn-toggle" id="sn-9"><span class="sidenote"><span class="n">9</span> FRIS's creators report 17.5% WER for their own model on the original split. With speakers shared between train and test, that number can't be compared to ours.</span></p>
+
+                <p>One of the public models had the same kind of problem in a different shape. Its training data includes every sentence from the Common Voice test set. Scoring it there would mostly measure how well it remembers sentences, so it gets no Common Voice score at all.</p>
+
+                <p>Another public model scored 35% on Common Voice, while its paper reports 13.1%. A gap that big usually means our setup is wrong, so we looked at its raw output. Every transcript started with a tag, and only then the transcription itself:</p>
+
+                <pre><code>[FY-NL] hoefolle leden ha jim no</code></pre>
+
+                <p>Here, "hoefolle leden ha jim no" ("how many members do you have now") is what the speaker said. The tag marks which language the model heard, which is part of how it was trained. Nobody says "[FY-NL]" out loud, but WER scoring strips punctuation, so the tag turns into two extra words, "fy" and "nl", in every clip. With the tag removed, the model scores 13.4%, close to the 13.1% in its paper.</p>
+
+                <p>The number I trust most is Boarnsterhim. It's a completely different corpus: other speakers, recorded at home instead of in a role-play, transcribed by other people, partly decades ago. Our published model never saw any of it. There, the best public model gets 55.3% wrong and ours gets 34.5%. That gap is smaller than on FRIS, which makes sense, because the FRIS test set shares its setting, recording setup, and transcription style with our training data. It's still a big gap, on speech the model had never heard.</p>
+
+                <p>I also ran the model on a few Frisian clips and read through the output myself. Frisian isn't my first language, so this is a gut check, not a measurement. But an error rate somewhere between 19 and 34% matches what I read.</p>
+
+                <h2 id="what-broke">What broke</h2>
+
+                <p>Not everything was rainbows and sunshine. Agents still make stupid decisions.</p>
+
+                <p>An early training run used LoRA, which keeps Whisper's own weights frozen and only trains small adapters on top.<label class="fn" for="sn-10">10</label><input type="checkbox" class="sn-toggle" id="sn-10"><span class="sidenote"><span class="n">10</span> Edward J. Hu et al., <a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a> (2021)</span> It used batches of four 30-second windows. That needed 47 GB of GPU memory, and on a Mac the GPU shares its memory with everything else. macOS started swapping, moving about 350 MB per second between memory and the SSD. One training step took 117 seconds instead of under 4. At that pace, a run that normally takes 4.7 hours would have taken about six days, with close to 200 TB of swap traffic through the SSD. Even if only half of that is writes, that's a big chunk of what a consumer SSD is rated for over its entire life.</p>
+
+                <p>The fix came from measuring. Each 30-second window needs about 10.5 GB of memory during training, and the GPU was already fully busy with a single window: batch 2 took exactly twice as long as batch 1. Bigger batches added memory pressure and no speed. So training now feeds the model one window at a time and adds up the gradients of 8 windows before each weight update. That gives the stable updates of a batch of 8 without the memory cost. Each training process also gets a hard limit of 75% of the memory macOS recommends for the GPU. If a run needs more, it stops with an out-of-memory error.</p>
+
+                <p>That limit fired once, at step 2,775 of the full fine-tune, when an unusually long window came along. Gradient checkpointing, which recomputes parts of the forward pass instead of storing them, brought memory down from 29 to 19 GB at about 35% more time per step.<label class="fn" for="sn-11">11</label><input type="checkbox" class="sn-toggle" id="sn-11"><span class="sidenote"><span class="n">11</span> Tianqi Chen et al., <a href="https://arxiv.org/abs/1604.06174">Training Deep Nets with Sublinear Memory Cost</a> (2016)</span> The run picked up again from its last checkpoint.</p>
+
+                <p>The first full fine-tune also holds the record for shortest training run of the project: one step. Whisper turbo loads in 16-bit floats by default. That's fine for transcribing, and fine for the earlier LoRA versions of the model, where the original weights stay frozen. Then the agent trained all 809 million weights in that same 16-bit format, and after the first update every single weight was NaN. 16-bit floats don't have the range and precision for training like that, which is why mixed-precision training keeps a 32-bit master copy of the weights.<label class="fn" for="sn-12">12</label><input type="checkbox" class="sn-toggle" id="sn-12"><span class="sidenote"><span class="n">12</span> Paulius Micikevicius et al., <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a> (2017)</span> The full fine-tune now trains in 32-bit floats.</p>
+
+                <p>The cheapest improvement needed no training at all. For long recordings, a voice activity detector (<a href="https://github.com/snakers4/silero-vad">Silero VAD</a>) first cuts the audio into stretches of speech. Those stretches were often only a few seconds long, while Whisper is trained on 30-second windows. Merging neighboring stretches into chunks of up to 30 seconds took the error rate on the long-form dev set from 29.1% to 25.8%, with the exact same model.</p>
+
+                <p>Since there just isn't a lot of Frisian data, I wondered whether the model would improve if it knew more about how Frisian sentences are built. So we trained a KenLM language model on Frisian web text from FineWeb-2 and used it during decoding.<label class="fn" for="sn-13">13</label><input type="checkbox" class="sn-toggle" id="sn-13"><span class="sidenote"><span class="n">13</span> Kenneth Heafield, <a href="https://kheafield.com/code/kenlm/">KenLM: Faster and Smaller Language Model Queries</a> (2011); Guilherme Penedo et al., <a href="https://arxiv.org/abs/2506.20920">FineWeb2</a> (2025)</span> With the best settings, the error rate on the long-form dev set went from 23.77% to 23.48%: about 65 words out of 21,500. We dropped it.</p>
+
+                <p>The error analysis showed why. In conversation, the model often transcribes the other speaker's "ja" and "oké" in the background, which the reference transcripts leave out. And many errors are spelling choices. Where the FRIS transcribers wrote "sawiesa", a Frisian spelling of the Dutch "sowieso", the model writes the Dutch form. Where they wrote "begjindosis", the model writes "begjindoasis". Frisian has an official spelling, but spontaneous speech is full of Dutch loanwords and dialect forms, and transcribers don't always write those the way the model learned to. WER counts each of these as a full error. A language model can't fix that. It would take transcripts that follow one convention, or scoring that accepts spelling variants.</p>
+
+                <h2 id="why">Why it beats bigger models</h2>
+
+                <p>So how does a week-long side project on a laptop beat Meta and a published paper on Frisian conversation? Mostly luck and timing: a strong pretrained model, plus conversational Frisian data, right after that data became public.</p>
+
+                <p>FRIS went up on Hugging Face on 13 November 2025. The ICASSP paper came out in February 2025, and Meta released Omnilingual ASR three days before FRIS appeared. The v2 checkpoint I tested came out a month after FRIS, so I can't completely rule out that it saw FRIS. But at 54 to 58% wrong on FRIS, it doesn't look like it did. Their Frisian comes mostly from read speech, and on conversation that shows. Meta's model, for example, often writes the Dutch "heel" where a Frisian speaker said "hiel".</p>
+
+                <p>On read speech, where everyone had access to the same kind of data, the gap is small: 10.0% against 13.4% on Common Voice. The big gap only appears on conversation, where we had data they didn't.</p>
+
+                <h2 id="the-best-model">The model I can't share</h2>
+
+                <p>There is a third model. It also trains on Boarnsterhim, a corpus from the Fryske Akademy: bilingual Frisian speakers talking at home, recorded in 1982 to 1984 and again 35 years later.<label class="fn" for="sn-14">14</label><input type="checkbox" class="sn-toggle" id="sn-14"><span class="sidenote"><span class="n">14</span> Boarnsterhim Corpus (Version 2.0) (2025) [Data set]. Available at the Dutch Language Institute: <a href="http://hdl.handle.net/10032/tm-a3-c6">hdl.handle.net/10032/tm-a3-c6</a>. Fryske Akademy. See also Marjoleine Sloos et al., <a href="https://aclanthology.org/L18-1232/">The Boarnsterhim Corpus</a> (LREC 2018).</span> After preparation, it gives 49.9 hours of Frisian from 103 speakers to train on, more than twice the conversation data in FRIS, and 3.1 hours from 9 other speakers to test on.</p>
+
+                <p>The published model only ever sees Boarnsterhim as a test set, and its Boarnsterhim scores were never used to choose or tune anything. The third model continues from the published one with Boarnsterhim added to its training data. On the Boarnsterhim test speakers, the best public model gets 55.3% wrong, our published model 34.5%, and the Boarnsterhim model 23.1%. It also does a bit better on Common Voice, at 9.4% against 10.0%. On FRIS it's level with the published model, at 20.6% against 20.5%.</p>
+
+                <p>Its license allows personal, non-commercial use only. A model trained on it can't be made public without written permission from the Dutch Language Institute, which distributes the corpus. So the model that does best on Boarnsterhim stays on my laptop.</p>
+
+                <p>That's the hard part of working on a small language. Common Voice Frisian has 215 hours of recordings, but only 70 hours are validated, and all of it comes from about 11,000 sentences read over and over. FRIS adds about 21 hours of conversation. The rest of the good material exists, like Boarnsterhim, decades of transcribed Omrop Fryslân radio, and recorded council meetings, but it sits behind licenses and access requests.<label class="fn" for="sn-15">15</label><input type="checkbox" class="sn-toggle" id="sn-15"><span class="sidenote"><span class="n">15</span> Emre Yılmaz et al., <a href="https://aclanthology.org/L16-1739/">A Longitudinal Bilingual Frisian-Dutch Radio Broadcast Database Designed for Code-Switching Research</a> (LREC 2016)</span> Judging by the jump from 34.5% to 23.1%, more data like that would help more than any training trick we tried.</p>
+
+                <h2 id="agents">How far did the agents get?</h2>
+
+                <p>Back to the question I started with: how far have frontier models come at doing this kind of work on their own? Further than I expected. In a week, they built a data pipeline, trained and evaluated several models, beat every public Frisian model on conversation, and documented all of it.</p>
+
+                <p>The direction still came from me: what to build, which data was fair to use, which results to trust, and what to publish. And some of their decisions were plain bad, like the 16-bit training run, or the batch size that turned my SSD into swap space.</p>
+
+                <h2 id="try-it">Try it</h2>
+
+                <p>The model is on <a href="https://huggingface.co/nielsjaspers/whisper-large-v3-turbo-fy">Hugging Face</a> and the code is on <a href="https://github.com/nielsjaspers/fy-asr">GitHub</a>. Everything runs locally on a Mac. To transcribe a Frisian video:</p>
+
+                <pre><code>uv sync
+uv run fy-asr transcribe recording.mp4 --beams 5</code></pre>
+
+                <p>This writes a timestamped transcript next to the video. If you speak Frisian and try it, I'd like to hear where it goes wrong. And if you have any questions about the project, feel free to <a href="mailto:contact@nielsjaspers.com">contact me</a>!</p>
+
+                <h2 id="references">References</h2>
+
+                <ul class="refs">
+                    <li>Alec Radford et al., <a href="https://arxiv.org/abs/2212.04356">Robust Speech Recognition via Large-Scale Weak Supervision</a> (2022)</li>
+                    <li>OpenAI, <a href="https://huggingface.co/openai/whisper-large-v3-turbo">whisper-large-v3-turbo</a> (2024), MIT license</li>
+                    <li>Rosana Ardila et al., <a href="https://arxiv.org/abs/1912.06670">Common Voice: A Massively-Multilingual Speech Corpus</a> (2020). Frisian Common Voice 22 via <a href="https://huggingface.co/datasets/LokaalHub/frisian-asr-cv22">LokaalHub/frisian-asr-cv22</a>, CC0.</li>
+                    <li>Juvoly, <a href="https://huggingface.co/datasets/Juvoly/Frisian-dialogue">Project FRIS Frisian dialogue corpus</a> (2025), CC BY-SA 4.0</li>
+                    <li>Boarnsterhim Corpus (Version 2.0) (2025) [Data set]. Available at the Dutch Language Institute: <a href="http://hdl.handle.net/10032/tm-a3-c6">hdl.handle.net/10032/tm-a3-c6</a>. Fryske Akademy.</li>
+                    <li>Marjoleine Sloos, Eduard Drenth, Wilbert Heeringa, <a href="https://aclanthology.org/L18-1232/">The Boarnsterhim Corpus: A Bilingual Frisian-Dutch Panel and Trend Study</a> (LREC 2018)</li>
+                    <li>Reihaneh Amooie et al., <a href="https://doi.org/10.1109/ICASSP49660.2025.10889692">Enhancing Standard and Dialectal Frisian ASR: Multilingual Fine-tuning and Language Identification for Improved Low-resource Performance</a> (ICASSP 2025), preprint: <a href="https://arxiv.org/abs/2502.04883">arXiv:2502.04883</a>, model: <a href="https://huggingface.co/Reihaneh/wav2vec2_fy_nl_best_frisian_1">Reihaneh/wav2vec2_fy_nl_best_frisian_1</a></li>
+                    <li>Omnilingual ASR team, <a href="https://arxiv.org/abs/2511.09690">Omnilingual ASR: Open-Source Multilingual Speech Recognition for 1600+ Languages</a> (2025), model: <a href="https://github.com/facebookresearch/omnilingual-asr">omniASR_LLM_7B_v2</a></li>
+                    <li><a href="https://huggingface.co/greenw0lf/wav2vec2-large-xls-r-1b-frisian">greenw0lf/wav2vec2-large-xls-r-1b-frisian</a></li>
+                    <li><a href="https://huggingface.co/bartelds/whisper-large-v3-turbo-fy-cv22">bartelds/whisper-large-v3-turbo-fy-cv22</a></li>
+                    <li>Maximilian Bisani and Hermann Ney, <a href="https://doi.org/10.1109/ICASSP.2004.1326009">Bootstrap Estimates for Confidence Intervals in ASR Performance Evaluation</a> (ICASSP 2004)</li>
+                    <li>Tianqi Chen et al., <a href="https://arxiv.org/abs/1604.06174">Training Deep Nets with Sublinear Memory Cost</a> (2016)</li>
+                    <li>Edward J. Hu et al., <a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a> (2021)</li>
+                    <li>Paulius Micikevicius et al., <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a> (2017)</li>
+                    <li><a href="https://github.com/snakers4/silero-vad">Silero VAD</a>, MIT license</li>
+                    <li>Kenneth Heafield, <a href="https://kheafield.com/code/kenlm/">KenLM: Faster and Smaller Language Model Queries</a> (WMT 2011)</li>
+                    <li>Guilherme Penedo et al., <a href="https://arxiv.org/abs/2506.20920">FineWeb2: One Pipeline to Scale Them All</a> (2025)</li>
+                    <li>Emre Yılmaz et al., <a href="https://aclanthology.org/L16-1739/">A Longitudinal Bilingual Frisian-Dutch Radio Broadcast Database Designed for Code-Switching Research</a> (LREC 2016)</li>
+                    <li>Qinyi Wang, Emre Yılmaz, Adem Derinel, Haizhou Li, <a href="https://arxiv.org/abs/1906.08003">Code-Switching Detection Using ASR-Generated Language Posteriors</a> (Interspeech 2019)</li>
+                </ul></div>
+        </article>
+    </div>
+</main>
+    <script src="../assets/site.js" defer></script>
+    <script src="../assets/post.js" defer></script>
+</body>
+</html>
