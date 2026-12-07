@@ -280,14 +280,6 @@ details[open] .detail { animation: open 260ms ease both; }
 
 /* ---------- post ---------- */
 
-.post-bar {
-    display: flex;
-    align-items: center;
-    max-width: 76rem;
-    margin: 0 auto;
-    padding: 2rem 3rem;
-}
-
 .name-sm {
     font-size: 1.35rem;
     font-style: italic;
@@ -303,29 +295,22 @@ details[open] .detail { animation: open 260ms ease both; }
     padding-top: 0.8rem;
 }
 
-/* Desktop: the bar and gutter stay still and the article pane scrolls. The pane
+/* Desktop: the gutter stays still and the article pane scrolls. The pane
    runs to the right edge of the window, so its scrollbar sits at the edge. */
 @media (width > 56.25em) {
-    .reader {
-        display: grid;
-        grid-template-rows: auto minmax(0, 1fr);
-        height: 100vh;
-        height: 100dvh;
-    }
-
-    /* Auto margins on a grid item stop it from stretching, so set the width. */
-    .post-bar { width: 100%; }
-
     .post-wrap {
         grid-template-columns: 13rem minmax(0, 1fr);
-        min-height: 0;
+        height: 100vh;
+        height: 100dvh;
         padding: 0 0 0 max(3rem, calc((100% - 76rem) / 2 + 3rem));
     }
+
+    .post-bar { margin-bottom: 1.5rem; }
 
     .post-gutter {
         align-self: stretch;
         align-content: start;
-        padding: 3.8rem 0 3rem;
+        padding: 3rem 0;
         overflow-y: auto;
         overscroll-behavior-y: none;
     }
@@ -333,7 +318,7 @@ details[open] .detail { animation: open 260ms ease both; }
     .post-pane {
         overflow-y: auto;
         overscroll-behavior-y: contain;
-        padding: 3rem 3rem 8rem 5rem;
+        padding: 7rem 3rem 8rem 5rem;
     }
 
     .post { max-width: 40rem; }
@@ -460,8 +445,8 @@ details[open] .detail { animation: open 260ms ease both; }
 
     .detail { padding-bottom: 1.5rem; }
 
-    .post-bar { padding: 1.5rem 1rem; }
-    .post-wrap { grid-template-columns: 1fr; gap: 2rem; padding: 1rem 1rem 5rem; }
+    .post-bar { margin-bottom: 0.5rem; }
+    .post-wrap { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 1.5rem 1rem 5rem; }
     .post-gutter { padding-top: 0; }
     .post-gutter dl { grid-template-columns: auto auto; justify-content: start; gap: 2rem; }
     .post-gutter nav, .post-gutter .read { display: none; }
