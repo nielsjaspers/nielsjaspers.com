@@ -12,13 +12,14 @@
     <meta property="og:url" content="https://www.nielsjaspers.com/writing/teaching-whisper-frisian.html">
     <meta property="og:type" content="article">
     <meta property="article:published_time" content="2026-12-07">
+    <meta property="article:modified_time" content="2026-12-09">
     <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192x192.png">
     <title>Teaching Whisper Frisian · niels jaspers</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Spline+Sans+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/style.css?v=2">
 </head>
 <body>
 <main class="post-wrap">
@@ -29,6 +30,7 @@
         <a class="back" href="../index.html"><svg class="i" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> home</a>
         <dl>
             <div><dt>published</dt><dd><time datetime="2026-12-07">7 december 2026</time></dd></div>
+            <div><dt>updated</dt><dd><time datetime="2026-12-09">9 december 2026</time></dd></div>
             <div><dt>length</dt><dd>11 min</dd></div>
             <div class="read"><dt>read</dt><dd><span data-progress-pct>0%</span><span class="read__track" aria-hidden="true"><span data-progress-bar></span></span></dd></div>
         </dl>
@@ -58,22 +60,24 @@
 
                 <p>Reading a sentence out loud and having a conversation are very different things. People hesitate, restart sentences, and say "uh" a lot. Frisian speakers add another thing. Most of them are bilingual, and in conversation they often switch to Dutch.<label class="fn" for="sn-4">4</label><input type="checkbox" class="sn-toggle" id="sn-4"><span class="sidenote"><span class="n">4</span> Qinyi Wang et al., <a href="https://arxiv.org/abs/1906.08003">Code-Switching Detection Using ASR-Generated Language Posteriors</a> (Interspeech 2019)</span> This can be for a single word, or sometimes halfway through a sentence. A model that has mostly heard careful, read-aloud Frisian has no idea what to do with that.</p>
 
-                <p>So the model had to hear conversations. The only openly licensed corpus of spoken Frisian conversation is FRIS, the doctor-patient role-plays above, which gives about 21 hours to train on.<label class="fn" for="sn-5">5</label><input type="checkbox" class="sn-toggle" id="sn-5"><span class="sidenote"><span class="n">5</span> Juvoly, <a href="https://huggingface.co/datasets/Juvoly/Frisian-dialogue">Project FRIS Frisian dialogue corpus</a> (2025), CC BY-SA 4.0</span> We combined it with about 40 hours of Common Voice and fine-tuned all 809 million weights of <a href="https://huggingface.co/openai/whisper-large-v3-turbo">whisper-large-v3-turbo</a> on it. Training took about 9 hours on my MacBook (M5 Pro, 48 GB). This is how it compares, as word error rate (lower is better):</p>
+                <p>So the model had to hear conversations. The only openly licensed corpus of spoken Frisian conversation is FRIS, the doctor-patient role-plays above, which gives about 21 hours to train on.<label class="fn" for="sn-5">5</label><input type="checkbox" class="sn-toggle" id="sn-5"><span class="sidenote"><span class="n">5</span> Juvoly, <a href="https://huggingface.co/datasets/Juvoly/Frisian-dialogue">Project FRIS Frisian dialogue corpus</a> (2025), CC BY-SA 4.0</span> We combined it with about 40 hours of Common Voice and fine-tuned all 809 million weights of <a href="https://huggingface.co/openai/whisper-large-v3-turbo">whisper-large-v3-turbo</a> on it. Training took about 9 hours on my MacBook (M5 Pro, 48 GB). Here is how it compares. The top number in each cell is the word error rate, the share of words the model gets wrong. The gray number under it is the character error rate, which counts wrong letters instead of wrong words. Lower is better for both.</p>
 
                 <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Test set</th><th>Best public model</th><th>Ours</th></tr></thead>
+                    <thead><tr><th>Test set</th><th>Zero-shot</th><th>Best public</th><th>Ours</th></tr></thead>
                     <tbody>
-                        <tr><td>Common Voice, read sentences</td><td>13.4%</td><td>10.0%</td></tr>
-                        <tr><td>FRIS, short conversation clips</td><td>54.1%</td><td>20.5%</td></tr>
-                        <tr><td>FRIS, 24 full recordings (4.6 h)</td><td>57.8%</td><td>19.3%</td></tr>
-                        <tr><td>Boarnsterhim, home interviews<label class="fn" for="sn-6">6</label><input type="checkbox" class="sn-toggle" id="sn-6"></td><td>55.3%</td><td>34.5%</td></tr>
+                        <tr><td>Common Voice, read sentences</td><td>82.0%<span class="cer">35.1%</span></td><td>13.4%<span class="cer">3.6%</span></td><td>10.0%<span class="cer">3.0%</span></td></tr>
+                        <tr><td>FRIS, short conversation clips</td><td>77.0%<span class="cer">42.6%</span></td><td>54.1%<span class="cer">28.7%</span></td><td>20.5%<span class="cer">12.6%</span></td></tr>
+                        <tr><td>FRIS, 24 full recordings (4.6 h)</td><td>74.2%<span class="cer">40.4%</span></td><td>57.8%<span class="cer">35.9%</span></td><td>19.3%<span class="cer">11.2%</span></td></tr>
+                        <tr><td>Boarnsterhim, home interviews<label class="fn" for="sn-6">6</label><input type="checkbox" class="sn-toggle" id="sn-6"></td><td>83.0%<span class="cer">48.2%</span></td><td>55.3%<span class="cer">28.5%</span></td><td>34.5%<span class="cer">19.6%</span></td></tr>
                     </tbody>
                 </table>
                 </div>
                 <div class="sidenote"><span class="n">6</span> Our model was never trained on Boarnsterhim. It's a test on speakers, a setting, and transcribers it has never seen in any form.</div>
 
                 <p>The public models tested are two wav2vec2 models, one of them from an ICASSP 2025 paper, an earlier Whisper fine-tune, and Meta's Omnilingual ASR, a 7.8 billion parameter model that covers more than 1,600 languages.<label class="fn" for="sn-7">7</label><input type="checkbox" class="sn-toggle" id="sn-7"><span class="sidenote"><span class="n">7</span> In order of mention: <a href="https://huggingface.co/greenw0lf/wav2vec2-large-xls-r-1b-frisian">greenw0lf XLS-R 1B</a>; Reihaneh Amooie et al., <a href="https://doi.org/10.1109/ICASSP49660.2025.10889692">Enhancing Standard and Dialectal Frisian ASR</a> (ICASSP 2025); <a href="https://huggingface.co/bartelds/whisper-large-v3-turbo-fy-cv22">bartelds Whisper turbo</a>; Omnilingual ASR team, <a href="https://arxiv.org/abs/2511.09690">Omnilingual ASR</a> (2025)</span></p>
+
+                <p>The zero-shot column is plain Whisper turbo, the model we started from. Zero-shot here means you use a model on something it was never trained for, without showing it a single example first. Since Frisian isn't one of Whisper's languages, we tell it the audio is Dutch, and Dutch is what it writes. One Common Voice sentence says "By in ûngelok op de Ofslútdyk binne saterdeitemoarn fjouwer minsken licht ferwûne rekke", which means "four people were slightly injured in an accident on the Afsluitdijk on Saturday morning". Whisper turns that into "Bij een ongeluk op de afslutdijk ben je sneeuw in de man vier mensen licht verwoorden rekken". The start is close. But "binne saterdeitemoarn" (are, Saturday morning) became "ben je sneeuw in de man", which is Dutch for "are you snow in the man".</p>
 
                 <h2 id="too-good">Too good to be true?</h2>
 
@@ -110,6 +114,10 @@
                 <p>Since there just isn't a lot of Frisian data, I wondered whether the model would improve if it knew more about how Frisian sentences are built. So we trained a KenLM language model on Frisian web text from FineWeb-2 and used it during decoding.<label class="fn" for="sn-13">13</label><input type="checkbox" class="sn-toggle" id="sn-13"><span class="sidenote"><span class="n">13</span> Kenneth Heafield, <a href="https://kheafield.com/code/kenlm/">KenLM: Faster and Smaller Language Model Queries</a> (2011); Guilherme Penedo et al., <a href="https://arxiv.org/abs/2506.20920">FineWeb2</a> (2025)</span> With the best settings, the error rate on the long-form dev set went from 23.77% to 23.48%: about 65 words out of 21,500. We dropped it.</p>
 
                 <p>The error analysis showed why. In conversation, the model often transcribes the other speaker's "ja" and "oké" in the background, which the reference transcripts leave out. And many errors are spelling choices. Where the FRIS transcribers wrote "sawiesa", a Frisian spelling of the Dutch "sowieso", the model writes the Dutch form. Where they wrote "begjindosis", the model writes "begjindoasis". Frisian has an official spelling, but spontaneous speech is full of Dutch loanwords and dialect forms, and transcribers don't always write those the way the model learned to. WER counts each of these as a full error. A language model can't fix that. It would take transcripts that follow one convention, or scoring that accepts spelling variants.</p>
+
+                <p>The character error rate in the table gets you part of the way to that second option. Because it counts letters, "begjindoasis" for "begjindosis" costs one letter out of eleven instead of a whole word. A completely different word still costs most of its letters. So the distance between the two numbers says something about the kind of mistakes a model makes. On the full recordings, ours gets 19.3% of the words wrong but only 11.2% of the letters, so a lot of its errors are near misses. Plain Whisper gets 74.2% of the words and 40.4% of the letters wrong. It often hears the right sounds and writes them down as Dutch.</p>
+
+                <p>It's a rough measure, though. It also goes easy on real mistakes that happen to look alike, and a shorter form like "ha" for "hawwe" still costs most of a word.</p>
 
                 <h2 id="why">Why it beats bigger models</h2>
 

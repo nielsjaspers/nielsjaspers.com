@@ -395,6 +395,7 @@ details[open] .detail { animation: open 260ms ease both; }
 .post-body th { font-family: var(--mono); font-size: 0.7em; font-weight: 400; color: var(--soft); text-align: left; }
 .post-body th, .post-body td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .post-body td:not(:first-child), .post-body th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.post-body td .cer { display: block; color: var(--faint); font-size: 0.85em; }
 .post-body .fn {
     padding: 0 0.15em;
     color: var(--accent);
@@ -493,7 +494,7 @@ details[open] .detail { animation: open 260ms ease both; }
     .post-bar { margin-bottom: 0.5rem; }
     .post-wrap { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 1.5rem 1rem 5rem; }
     .post-gutter { padding-top: 0; }
-    .post-gutter dl { grid-template-columns: auto auto; justify-content: start; gap: 2rem; }
+    .post-gutter dl { display: flex; flex-wrap: wrap; gap: 0.9rem 2rem; }
     .post-gutter nav, .post-gutter .read { display: none; }
     .post-body { font-size: 1.15rem; }
 }
