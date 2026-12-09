@@ -50,6 +50,21 @@ a:hover { color: var(--accent); text-decoration-color: currentColor; }
 
 .i { flex: none; }
 
+.skip {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 10;
+    padding: 0.4rem 0.75rem;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    text-decoration: none;
+    transform: translateY(-200%);
+}
+.skip:focus-visible { transform: none; color: var(--bg); }
+
 /* ---------- layout ---------- */
 
 .ledger {
