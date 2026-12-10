@@ -411,6 +411,24 @@ details[open] .detail { animation: open 260ms ease both; }
 .post-body th, .post-body td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .post-body td:not(:first-child), .post-body th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .post-body td .cer { display: block; color: var(--faint); font-size: 0.85em; }
+.post-body .bars { margin: 1.6rem 0; display: grid; gap: 1.1rem; font-size: 0.85em; line-height: 1.4; }
+.post-body .bars-title { font-family: var(--mono); font-size: 0.8em; color: var(--soft); margin-bottom: 0.35rem; }
+.post-body .bar { display: grid; grid-template-columns: 8.5em 1fr 2.6em; align-items: center; gap: 0.75rem; padding: 0.15rem 0; }
+.post-body .bar-track { height: 0.75rem; }
+.post-body .bar-fill { display: block; height: 100%; background: var(--faint); border-radius: 0 4px 4px 0; }
+.post-body .bar-fill.is-switch { background: var(--accent); }
+.post-body .bar-value { text-align: right; font-variant-numeric: tabular-nums; }
+.post-body .bars figcaption { color: var(--faint); font-size: 0.85em; }
+.post-body .dots { margin: 1.6rem 0; display: grid; gap: 1rem; font-size: 0.85em; line-height: 1.4; }
+.post-body .dots-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.8em; color: var(--soft); margin-bottom: 0.4rem; }
+.post-body .dots-total { font-variant-numeric: tabular-nums; }
+.post-body .dots-track { position: relative; height: 1.6rem; border-bottom: 1px solid var(--rule); }
+.post-body .dots-zero { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 1px; background: var(--soft); }
+.post-body .dot { position: absolute; width: 0.6rem; height: 0.6rem; margin: -0.3rem 0 0 -0.3rem; border-radius: 50%; background: var(--faint); box-shadow: 0 0 0 2px var(--bg); }
+.post-body .dot.is-ours { background: var(--accent); }
+.post-body .dots-axis { position: relative; height: 1.2em; font-family: var(--mono); font-size: 0.75em; color: var(--faint); font-variant-numeric: tabular-nums; }
+.post-body .dots-axis span { position: absolute; transform: translateX(-50%); }
+.post-body .dots figcaption { color: var(--faint); font-size: 0.85em; }
 .post-body .fn {
     padding: 0 0.15em;
     color: var(--accent);
