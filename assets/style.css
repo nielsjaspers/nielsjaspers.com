@@ -69,7 +69,7 @@ a:hover { color: var(--accent); text-decoration-color: currentColor; }
 
 .ledger {
     display: grid;
-    grid-template-columns: minmax(20rem, 30rem) 1fr;
+    grid-template-columns: max(22rem, 32%) 1fr;
     max-width: 92rem;
     margin: 0 auto;
 }
@@ -79,7 +79,7 @@ a:hover { color: var(--accent); text-decoration-color: currentColor; }
     height: 100dvh;
     display: flex;
     flex-direction: column;
-    padding: 3rem 3rem 2.5rem;
+    padding: 3rem 2.5rem 2.5rem;
     border-right: 1px solid var(--rule);
     overflow-y: auto;
 }
@@ -159,7 +159,7 @@ dt { color: var(--faint); }
 
 /* ---------- the index ---------- */
 
-.sheet { padding: 3rem 3rem 6rem 4rem; }
+.sheet { padding: 3rem 3rem 6rem; }
 
 /* Short desktop windows (such as 1366 x 768 with browser bars) tighten the
    sidebar so it fits without scrolling on its own. */
@@ -194,7 +194,7 @@ dt { color: var(--faint); }
 
 .sheet:focus-visible, .post-pane:focus-visible { outline-offset: -3px; }
 
-.sheet section + section { margin-top: 4.5rem; }
+.sheet section + section { margin-top: 3rem; }
 
 .sec {
     display: flex;
@@ -222,8 +222,8 @@ dt { color: var(--faint); }
 
 summary, .row-link {
     display: grid;
-    grid-template-columns: 4.5rem 11rem 1fr 1.5rem;
-    gap: 1.5rem;
+    grid-template-columns: 4.5rem 11rem 1fr 1rem;
+    gap: 1.15rem;
     align-items: baseline;
     padding: 1.1rem 0.75rem;
     margin-inline: -0.75rem;
@@ -245,7 +245,11 @@ summary:hover, .row-link:hover { background: var(--bg-hover); color: inherit; }
     line-height: 1.2;
 }
 
-.c-sum { color: var(--soft); font-size: 1.02rem; line-height: 1.45; }
+.c-sum {
+    color: color-mix(in srgb, var(--soft) 77%, var(--ink));
+    font-size: 1.085rem;
+    line-height: 1.45;
+}
 
 .c-icon {
     justify-self: end;
@@ -261,8 +265,7 @@ details[open] .c-icon { transform: rotate(45deg); color: var(--accent); }
 .detail {
     display: grid;
     gap: 0.9rem;
-    max-width: 40rem;
-    margin-left: calc(4.5rem + 11rem + 3rem);
+    max-width: 36rem;
     padding: 0.25rem 0 1.75rem;
     font-size: 1.08rem;
 }
@@ -277,6 +280,8 @@ details[open] .detail { animation: open 260ms ease both; }
 }
 
 @keyframes open { from { opacity: 0; transform: translateY(-4px); } }
+
+.detail a { color: var(--accent); text-decoration-color: currentColor; }
 
 .detail__foot { padding-top: 0.5rem; }
 
@@ -468,14 +473,17 @@ details[open] .detail { animation: open 260ms ease both; }
     .post-body div.sidenote { margin-top: -4.25rem; }
 }
 
-@media (max-width: 77.5em) {
-    .detail { margin-left: 0; }
-}
-
-/* The row columns need about 21.5rem before the summary gets any room, so a
+/* The row columns need about 20rem before the summary gets any room, so a
    narrow pane stacks each row instead. This follows the pane, not the window,
    because the sidebar takes a different share of the window at each width. */
 .sheet { container-type: inline-size; }
+
+@media (width > 56.25em) {
+    @container (width >= 40rem) {
+        summary { grid-template-columns: 4.5rem 8.5rem 1fr 1rem; }
+        .detail { margin-left: calc(4.5rem + 8.5rem + 2 * 1.15rem); }
+    }
+}
 
 @container (width < 40rem) {
     summary, .row-link {
@@ -487,8 +495,6 @@ details[open] .detail { animation: open 260ms ease both; }
     .c-icon { grid-column: 2; grid-row: 1 / span 2; }
     .c-name { grid-column: 1; grid-row: 2; }
     .c-sum { grid-column: 1 / -1; grid-row: 3; margin-top: 0.25rem; }
-
-    .detail { margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -502,20 +508,20 @@ details[open] .detail { animation: open 260ms ease both; }
 /* ---------- small screens ---------- */
 
 @media (max-width: 56.25em) {
-    .ledger { grid-template-columns: 1fr; }
-
-    .aside {
-        height: auto;
-        padding: 1.75rem 1rem 2.5rem;
-        border-right: 0;
+    .ledger {
+        grid-template-columns: 1fr;
+        padding: 1.75rem 1rem 3rem;
     }
+
+    .aside { display: contents; }
+    .contact { order: 1; padding-top: 2.25rem; }
 
     .aside__nav { margin-bottom: 2rem; }
     .name { margin-bottom: 1.25rem; font-size: 2.2rem; }
     .lead { font-size: 1.3rem; }
     .colophon { display: none; }
 
-    .sheet { padding: 1rem 1rem 4rem; }
+    .sheet { padding: 2.25rem 0 0; }
 
     summary, .row-link {
         padding: 1rem 0.5rem;
