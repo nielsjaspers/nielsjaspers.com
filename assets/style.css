@@ -399,6 +399,12 @@ details[open] .detail { animation: open 260ms ease both; }
 
 .post-body { font-size: 1.25rem; line-height: 1.62; }
 .post-body p + p { margin-top: 1.2rem; }
+.post-body blockquote {
+    margin: 1.2rem 0;
+    padding-left: 1rem;
+    border-left: 2px solid var(--rule);
+    font-style: italic;
+}
 .post-body h2 {
     margin: 3rem 0 1.1rem;
     font-size: 1.75rem;
