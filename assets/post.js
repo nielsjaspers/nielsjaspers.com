@@ -5,6 +5,7 @@
 
     var bars = Array.prototype.slice.call(document.querySelectorAll("[data-progress-bar]"));
     var pct = document.querySelector("[data-progress-pct]");
+    var read = document.querySelector(".read");
     var links = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
     var headings = links.map(function (a) {
         return document.getElementById(a.getAttribute("href").slice(1));
@@ -24,6 +25,7 @@
         var v = view();
         var box = article.getBoundingClientRect();
         var span = box.height - v.height;
+        if (read) read.hidden = span < v.height * 0.5;
         var x = span > 0 ? Math.min(1, Math.max(0, (v.top - box.top) / span)) : 1;
         bars.forEach(function (b) { b.style.transform = "scaleX(" + x + ")"; });
         if (pct) pct.textContent = Math.round(x * 100) + "%";

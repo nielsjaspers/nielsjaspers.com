@@ -159,7 +159,7 @@ dt { color: var(--faint); }
 
 /* ---------- the index ---------- */
 
-.sheet { padding: 3rem 3rem 6rem; }
+.sheet { padding: 3rem 3rem 4rem; }
 
 /* Short desktop windows (such as 1366 x 768 with browser bars) tighten the
    sidebar so it fits without scrolling on its own. */
@@ -190,11 +190,16 @@ dt { color: var(--faint); }
         overflow-y: auto;
         overscroll-behavior-y: contain;
     }
+
+    .sheet.has-more {
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3.5rem), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 3.5rem), transparent);
+    }
 }
 
 .sheet:focus-visible, .post-pane:focus-visible { outline-offset: -3px; }
 
-.sheet section + section { margin-top: 3rem; }
+.sheet section + section { margin-top: 2.5rem; }
 
 .sec {
     display: flex;
@@ -222,10 +227,10 @@ dt { color: var(--faint); }
 
 summary, .row-link {
     display: grid;
-    grid-template-columns: 4.5rem 11rem 1fr 1rem;
+    grid-template-columns: 5.75rem 11.5rem 1fr 1rem;
     gap: 1.15rem;
     align-items: baseline;
-    padding: 1.1rem 0.75rem;
+    padding: 0.95rem 0.75rem;
     margin-inline: -0.75rem;
     text-decoration: none;
     cursor: pointer;
@@ -243,6 +248,7 @@ summary:hover, .row-link:hover { background: var(--bg-hover); color: inherit; }
     font-size: 1.4rem;
     letter-spacing: -0.015em;
     line-height: 1.2;
+    text-wrap: balance;
 }
 
 .c-sum {
@@ -351,6 +357,7 @@ details[open] .detail { animation: open 260ms ease both; }
 .gutter-label { color: var(--faint); margin-bottom: 0.5rem; }
 
 /* reading progress: a number and a hairline that fills as you read */
+.post-gutter .read[hidden] { display: none; }
 .read dd { display: grid; gap: 0.45rem; font-variant-numeric: tabular-nums; }
 
 .read__track {
@@ -486,8 +493,7 @@ details[open] .detail { animation: open 260ms ease both; }
 
 @media (width > 56.25em) {
     @container (width >= 40rem) {
-        summary { grid-template-columns: 4.5rem 8.5rem 1fr 1rem; }
-        .detail { margin-left: calc(4.5rem + 8.5rem + 2 * 1.15rem); }
+        .detail { margin-left: calc(5.75rem + 11.5rem + 2 * 1.15rem); }
     }
 }
 
