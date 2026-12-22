@@ -196,13 +196,13 @@ function createDropdown() {
     ];
 
     if (allSentences.length === 0) {
-        dropdown.innerHTML = '<p style="color: var(--ink-3); font-size: var(--step--1); margin: 0;">no sentences collected yet</p>';
+        dropdown.innerHTML = '<p style="color: var(--faint); font-size: 0.9rem; margin: 0.6rem 0;">no sentences collected yet</p>';
     } else {
         allSentences.forEach(({ sentence, tier }) => {
             const item = document.createElement('div');
             item.className = 'lost__collection-item';
             if (tier === 'common') {
-                item.style.color = 'var(--ink-2)';
+                item.style.color = 'var(--soft)';
             } else if (tier === 'legendary') {
                 item.style.color = '#e5bd2a';
             } else {
