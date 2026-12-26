@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="I trained Whisper to transcribe Frisian by telling it the audio was Dutch. What happens when someone actually switches to Dutch halfway through a sentence?">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.nielsjaspers.com/writing/whisper-and-dutch">
+    <meta name="author" content="Niels Jaspers">
+    <meta property="og:title" content="Frisian-Dutch code-switching in Whisper">
+    <meta property="og:description" content="I trained Whisper to transcribe Frisian by telling it the audio was Dutch. What happens when someone actually switches to Dutch halfway through a sentence?">
+    <meta property="og:image" content="https://www.nielsjaspers.com/og-image.png">
+    <meta property="og:url" content="https://www.nielsjaspers.com/writing/whisper-and-dutch">
+    <meta property="og:type" content="article">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="article:published_time" content="2026-12-26">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192x192.png">
+    <title>Frisian-Dutch code-switching in Whisper · niels jaspers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Spline+Sans+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="../assets/style.css">
+    <style>
+        .post h1 { text-wrap: balance; }
+        .post-body code { white-space: nowrap; }
+        .post-body .sn-toggle { left: 0; }
+        .post-body .refs { overflow-wrap: anywhere; }
+        .post-body figure { margin: 1.7rem 0; }
+        .post-body figcaption { color: var(--soft); font-size: .95rem; line-height: 1.45; margin-top: .65rem; }
+        .example div { display: grid; grid-template-columns: 9.5rem auto; gap: .8rem; align-items: baseline; border-bottom: 1px solid var(--rule); padding: .45rem 0; }
+        .example small, .comparison h3, .scores caption { font: .82rem/1.45 var(--mono); color: var(--soft); text-align: left; }
+        .example b { font-weight: 500; color: var(--accent); text-decoration: underline; text-underline-offset: .14em; }
+        .comparison h3 { margin: 1rem 0 .4rem; }
+        .comparison .bar { grid-template-columns: 7.2rem 1fr 3.2rem; font-size: 1.05rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+        .comparison .bar-track { background: var(--rule); height: .65rem; }
+        .comparison .bar-fill { border-radius: 0; }
+        .scores caption { padding-bottom: .45rem; }
+        .post-body .scores th { font-size: .76rem; line-height: 1.45; white-space: normal; vertical-align: bottom; }
+        .post-body .scores tbody th { font: inherit; color: inherit; vertical-align: top; }
+        .scores tr > :last-child { padding-right: 0; }
+        .scores td { white-space: nowrap; }
+        .scores table { table-layout: fixed; }
+        .phrase col:first-child { width: 43%; }
+        .post-body .phrase thead th { white-space: nowrap; }
+        .post-body .phrase tbody :is(th, td) { border: 0; padding-bottom: .15rem; }
+        .post-body .phrase .strip td { padding: 0 0 .45rem; }
+        .phrase .track { display: grid; grid-template-columns: repeat(48, 1fr); height: .6rem; }
+        .phrase .track span { grid-column: span var(--clips); }
+        .phrase .nl { background: var(--accent); }
+        .phrase .fy { background: var(--faint); }
+        .phrase .other { border: 1px solid var(--faint); }
+        .phrase th span { display: inline-block; width: .55rem; height: .55rem; margin-right: .25rem; }
+        @media (max-width: 32em) {
+            .phrase col:first-child { width: 38%; }
+            .phrase th span { display: block; margin: 0 0 .2rem auto; }
+            .post-body .phrase tbody th { font-size: .95rem; }
+            .example div { grid-template-columns: 1fr; gap: .2rem; }
+            .post-body .scores th, .post-body .scores td { padding-right: .4rem; }
+            .post-body .scores tr > :last-child { padding-right: 0; }
+            .post-body .scores th { font-size: .69rem; }
+            .comparison .bar { grid-template-columns: 6.3rem 1fr 3.1rem; font-size: .99rem; gap: .5rem; }
+        }
+    </style>
+</head>
+<body>
+<a class="skip" href="#content">skip to content</a>
+<main class="post-wrap">
+    <aside class="post-gutter">
+        <header class="post-bar">
+            <a href="/" class="name-sm">niels jaspers</a>
+        </header>
+        <a class="back" href="/"><svg class="i" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> home</a>
+        <dl>
+            <div><dt>published</dt><dd><time datetime="2026-12-26">26 december 2026</time></dd></div>
+            <div><dt>length</dt><dd>12 min</dd></div>
+            <div class="read"><dt>read</dt><dd><span data-progress-pct>0%</span><span class="read__track" aria-hidden="true"><span data-progress-bar></span></span></dd></div>
+        </dl>
+        <nav aria-label="sections">
+            <p class="gutter-label">sections</p>
+            <ol class="toc">
+                <li><a href="#problem">Two languages in one sentence</a></li>
+                <li><a href="#meaning">Finding the Dutch words</a></li>
+                <li><a href="#parliament">Eight hours of Dutch</a></li>
+                <li><a href="#welsh">A language setting for Frisian</a></li>
+                <li><a href="#fresh">Starting over with both languages</a></li>
+                <li><a href="#single">A single Dutch word</a></li>
+                <li><a href="#frisian">Did the speaker actually switch?</a></li>
+                <li><a href="#recordings">Frisian subtitles</a></li>
+                <li><a href="#public">Dutch outside parliament</a></li>
+                <li><a href="#averaging">What I can publish</a></li>
+                <li><a href="#switching">How well does it switch?</a></li>
+                <li><a href="#references">References</a></li>
+            </ol>
+        </nav>
+    </aside>
+    <div class="post-pane" id="content" role="region" tabindex="0" aria-label="article">
+        <article class="post" data-post>
+            <h1>Frisian-Dutch code-switching in Whisper</h1>
+            <div class="post-body">
+                <p>A few weeks ago I <a href="/writing/teaching-whisper-frisian">trained a version of Whisper</a> to make subtitles for Frisian videos. One of the things I never quite figured out was what to do when someone switches to Dutch halfway through a sentence.</p>
+
+                <p>Normally you can either tell Whisper, OpenAI's speech recognition model, what language you're speaking or let it figure that out for itself. Frisian isn't on the list of languages it can pick from.<label class="fn" for="sn-1">1</label><input type="checkbox" class="sn-toggle" id="sn-1" aria-label="Note 1"><span class="sidenote"><span class="n">1</span> Alec Radford et al., <a href="https://arxiv.org/abs/2212.04356">Robust Speech Recognition via Large-Scale Weak Supervision</a> (2022)</span> So I picked Dutch and gave Whisper about 60 hours of Frisian speech along with the Frisian transcripts. By the end of training I could give it a video in Frisian, leave the language set to Dutch and get Frisian subtitles back.</p>
+
+                <h2 id="problem">Two languages in one sentence</h2>
+
+                <p>Most Frisian speakers also speak Dutch. Going back and forth between the two in conversation is called code-switching. You might tell a whole story in Dutch and then carry on in Frisian, or use a single Dutch word in an otherwise Frisian sentence.<label class="fn" for="sn-2">2</label><input type="checkbox" class="sn-toggle" id="sn-2" aria-label="Note 2"><span class="sidenote"><span class="n">2</span> Emre Yılmaz et al., <a href="https://aclanthology.org/L16-1739/">A Longitudinal Bilingual Frisian-Dutch Radio Broadcast Database Designed for Code-Switching Research</a> (LREC 2016)</span></p>
+
+                <p>To give you an idea of how little has to change, I made up an example. All three sentences mean "I don't understand the situation".</p>
+
+                <figure class="example">
+                    <div><small>Frisian</small><span lang="fy">Ik begryp de <b>situaasje</b> net.</span></div>
+                    <div><small>Dutch</small><span lang="nl">Ik begrijp de <b>situatie</b> niet.</span></div>
+                    <div><small>Frisian with one Dutch word</small><span lang="fy">Ik begryp de <b lang="nl">situatie</b> net.</span></div>
+                </figure>
+
+                <p>For the first sentence I can use <a href="https://huggingface.co/nielsjaspers/whisper-large-v3-turbo-fy">the Frisian model I published</a>. For the second I can use plain Whisper. But what language do I pick for the third one?</p>
+
+                <p>Whisper gets one language setting for up to 30 seconds of audio. In the last sentence I'd like it to write <i lang="nl">situatie</i> in Dutch and already be back in Frisian by the time it gets to <i lang="fy">net</i>. I wanted to find out if I could get it to do that without telling it where to switch.</p>
+
+                <h2 id="meaning">Finding the Dutch words</h2>
+
+                <p>Most of the transcripts I used for the first project don't say which words are Dutch. I tried looking them up in a dictionary, but a Dutch dictionary also contains <i>de</i> ("the"), which occurs in all three sentences above. It's spelled the same in both languages.</p>
+
+                <p>The Boarnsterhim Corpus is a collection of interviews the Fryske Akademy recorded at people's homes in Friesland.<label class="fn" for="sn-3">3</label><input type="checkbox" class="sn-toggle" id="sn-3" aria-label="Note 3"><span class="sidenote"><span class="n">3</span> The Fryske Akademy's <a href="http://hdl.handle.net/10032/tm-a3-c6">Boarnsterhim Corpus</a>, version 2.0 (2025). Marjoleine Sloos et al. describe the <a href="https://aclanthology.org/L18-1232/">transcription conventions</a> (LREC 2018).</span> The transcribers had already done much of that work. They put square brackets around the Dutch words.</p>
+
+                <p>I used three hours of interviews with nine people I kept out of all the training runs. Of the roughly 36,000 words in those interviews, 265 were marked as Dutch.<label class="fn" for="sn-4">4</label><input type="checkbox" class="sn-toggle" id="sn-4" aria-label="Note 4"><span class="sidenote"><span class="n">4</span> The authors call these Dutchisms. A word can be so common in Frisian that the person using it might never consider it a switch. We left out fillers and a few words where the brackets probably indicated overlapping speech.</span> Even if Whisper missed every single one of them, that would add less than a percentage point to the overall error rate. So I counted how often each model got those particular words wrong.</p>
+
+                <figure class="comparison">
+                    <h3>Dutch words in Frisian conversation</h3>
+                    <div class="bar"><span>Plain Whisper</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 29.8%"></span></span><span class="bar-value">29.8%</span></div>
+                    <div class="bar"><span>Published</span><span class="bar-track" aria-hidden="true"><span class="bar-fill is-switch" style="width: 75.1%"></span></span><span class="bar-value">75.1%</span></div>
+                    <h3>Frisian interviews as a whole</h3>
+                    <div class="bar"><span>Plain Whisper</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 83.0%"></span></span><span class="bar-value">83.0%</span></div>
+                    <div class="bar"><span>Published</span><span class="bar-track" aria-hidden="true"><span class="bar-fill is-switch" style="width: 34.5%"></span></span><span class="bar-value">34.5%</span></div>
+                    <figcaption>Shorter bars are better. For the Dutch words I counted each word Whisper replaced or left out. For the whole interview I used word error rate, which also counts extra words Whisper put in.</figcaption>
+                </figure>
+
+                <p>My model missed three quarters of the Dutch words. I was curious what it had written instead.</p>
+
+                <p>The Dutch word <i lang="nl">situatie</i> occurs three times in the interviews. Plain Whisper got all three right. My model wrote <i lang="fy">situaasje</i> each time.</p>
+
+                <p>Both words mean "situation", so I'd use the Frisian one in subtitles. If I accepted either word in this test, both models would get three out of three even though only plain Whisper wrote what the speakers said.</p>
+
+                <p>We made a little tool so I could play each clip and read both transcripts side by side.<label class="fn" for="sn-5">5</label><input type="checkbox" class="sn-toggle" id="sn-5" aria-label="Note 5"><span class="sidenote"><span class="n">5</span> As in the first project, I worked with Claude Code and Codex on the software and the experiments.</span> While I went through a few of the clips myself, I also ran four automated listening checks on all 130 Dutch words that plain Whisper got right and my model got wrong.</p>
+
+                <p>All four checks counted more than half of those mistakes as translations.<label class="fn" for="sn-6">6</label><input type="checkbox" class="sn-toggle" id="sn-6" aria-label="Note 6"><span class="sidenote"><span class="n">6</span> The four counts ranged from 73 to 76 translations out of 130. They counted spelling differences separately.</span></p>
+
+                <h2 id="parliament">Eight hours of Dutch</h2>
+
+                <p>At the end of the <a href="/writing/teaching-whisper-frisian#dutch">first post</a> I compared my model with one that Amooie et al. trained on Frisian and Dutch together.<label class="fn" for="sn-7">7</label><input type="checkbox" class="sn-toggle" id="sn-7" aria-label="Note 7"><span class="sidenote"><span class="n">7</span> Reihaneh Amooie et al., <a href="https://doi.org/10.1109/ICASSP49660.2025.10889692">Enhancing Standard and Dialectal Frisian ASR</a> (ICASSP 2025)</span> Their model was about as likely to get a Dutch word right as a Frisian word of similar length that came up about as often in the training data. I wanted to try training Whisper on both languages as well.</p>
+
+                <p>Since I wanted to be able to publish the result, I started with VoxPopuli, an openly licensed collection of speeches from the European Parliament.<label class="fn" for="sn-8">8</label><input type="checkbox" class="sn-toggle" id="sn-8" aria-label="Note 8"><span class="sidenote"><span class="n">8</span> Changhan Wang et al., <a href="https://arxiv.org/abs/2101.00390">VoxPopuli</a> (ACL 2021). We excluded members of parliament whose voices were in the training set. The remaining speeches came from 39 people.</span> We repeated the training of my Frisian model with eight hours of those speeches mixed in.</p>
+
+                <p>If the model couldn't transcribe a whole conversation in Dutch, I didn't expect it to pick up on the occasional Dutch word in a Frisian one. So we first tested both versions on two sets of recordings in Dutch. One was more speeches, by other members of parliament. For the other I used the Dutch part of Boarnsterhim. The researchers had interviewed many of the same people in both languages.</p>
+
+                <figure class="comparison">
+                    <h3>Speeches in Dutch</h3>
+                    <div class="bar"><span>Published</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 75.1%"></span></span><span class="bar-value">75.1%</span></div>
+                    <div class="bar"><span>With speeches</span><span class="bar-track" aria-hidden="true"><span class="bar-fill is-switch" style="width: 14.1%"></span></span><span class="bar-value">14.1%</span></div>
+                    <h3>Interviews in Dutch</h3>
+                    <div class="bar"><span>Published</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 75.0%"></span></span><span class="bar-value">75.0%</span></div>
+                    <div class="bar"><span>With speeches</span><span class="bar-track" aria-hidden="true"><span class="bar-fill is-switch" style="width: 70.6%"></span></span><span class="bar-value">70.6%</span></div>
+                    <figcaption>Word error rate on Dutch recordings. None of these speakers were in the training data.</figcaption>
+                </figure>
+
+                <p>With eight hours of Dutch in the training data I could get a pretty good transcript of a debate in the European Parliament. Give the model a conversation in the same language and it still got most of the words wrong.</p>
+
+                <p>In the Frisian interviews, the published model got 66 of the 265 Dutch words right. Adding the speeches brought that up to 72. Nearly half the Dutch words came from one person. On the other eight people combined, adding the speeches got us one more word right.</p>
+
+                <h2 id="welsh">A language setting for Frisian</h2>
+
+                <p>With Boarnsterhim we could get much closer to the kind of Dutch I was after. I could even keep the voices the same. For 87 people I had both a Frisian and a Dutch interview recorded around the same time. None of them were in the interviews I used for testing.</p>
+
+                <p>I wondered whether I'd caused the problem myself by using the Dutch language setting for Frisian. We could give Dutch its own setting back if we could find another one to use for Frisian.</p>
+
+                <p>We tried Welsh. Whenever we gave Whisper a Frisian recording, we told it the language was Welsh. For Dutch we could now just say Dutch. We trained another version on exactly the same audio with Dutch selected throughout.</p>
+
+                <p>When I told Whisper beforehand which interview was which, the version with separate settings did better on both sets of interviews. But it missed more of the Dutch words <em>inside</em> the Frisian interviews. We tried three different mixes of Frisian and Dutch and got the same result each time.</p>
+
+                <p>I took one of the models we'd trained with separate settings and gave it the same Frisian interviews again. With Welsh selected it had picked up 87 of the 265 Dutch words. When I changed the setting to Dutch it got 152 right.</p>
+
+                <p>It also started translating entire sentences into Dutch. In one clip, for example, someone says that Frisian is easier. With Welsh selected, Whisper had transcribed that sentence perfectly in Frisian. With Dutch selected, even the name of the language changed from <i lang="fy">Frysk</i> to <i lang="nl">Fries</i>.</p>
+
+                <h2 id="fresh">Starting over with both languages</h2>
+
+                <p>In the experiments with Welsh we'd started with a model that had already lost much of its ability to transcribe Dutch. I wondered how much easier it would be to keep the Dutch in the first place.</p>
+
+                <p>So we went back to OpenAI's original Whisper and gave it all the paired interviews, about 35 hours in each language, along with the Frisian conversations and read sentences from the first project.<label class="fn" for="sn-9">9</label><input type="checkbox" class="sn-toggle" id="sn-9" aria-label="Note 9"><span class="sidenote"><span class="n">9</span> We used <a href="https://huggingface.co/datasets/Juvoly/Frisian-dialogue">Project FRIS</a> and Frisian <a href="https://huggingface.co/datasets/LokaalHub/frisian-asr-cv22">Common Voice 22</a>. We trained small sets of extra weights called <a href="https://arxiv.org/abs/2106.09685">LoRA adapters</a> and kept Whisper's own weights fixed.</span> We set the language to Dutch for everything again. This time it got examples of both languages from the start.</p>
+
+                <p>Training this bilingual model took a little under six hours on my MacBook. I gave it the same test interviews as before, without telling it which ones were in Dutch.</p>
+
+                <figure class="comparison">
+                    <h3>Dutch words inside Frisian interviews</h3>
+                    <div class="bar"><span>Published</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 75.1%"></span></span><span class="bar-value">75.1%</span></div>
+                    <div class="bar"><span>Bilingual</span><span class="bar-track" aria-hidden="true"><span class="bar-fill is-switch" style="width: 45.3%"></span></span><span class="bar-value">45.3%</span></div>
+                    <h3>Whole Frisian interviews</h3>
+                    <div class="bar"><span>Published</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 34.5%"></span></span><span class="bar-value">34.5%</span></div>
+                    <div class="bar"><span>Bilingual</span><span class="bar-track" aria-hidden="true"><span class="bar-fill is-switch" style="width: 25.2%"></span></span><span class="bar-value">25.2%</span></div>
+                    <h3>Whole Dutch interviews</h3>
+                    <div class="bar"><span>Published</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 75.6%"></span></span><span class="bar-value">75.6%</span></div>
+                    <div class="bar"><span>Bilingual</span><span class="bar-track" aria-hidden="true"><span class="bar-fill is-switch" style="width: 24.6%"></span></span><span class="bar-value">24.6%</span></div>
+                    <figcaption>The top bars show mistakes on the 265 Dutch words. Below are the word error rates for the interviews as a whole. We transcribed the Dutch interviews again with updated software, which changed the published model's score slightly.</figcaption>
+                </figure>
+
+                <p>The bilingual model got 145 of the 265 Dutch words right, up from 66. Even without the speaker who used the most Dutch, it got twice as many right as the published model.<label class="fn" for="sn-10">10</label><input type="checkbox" class="sn-toggle" id="sn-10" aria-label="Note 10"><span class="sidenote"><span class="n">10</span> For the other eight speakers the bilingual model got 74 words right and the published model got 35. We've used these interviews to compare a lot of models by now. I'd like to repeat the test with new speakers.</span></p>
+
+                <p>I matched the Dutch words with Frisian ones of about the same length and frequency in the original training data. The published model had done considerably better on the Frisian words. The bilingual model did about equally well in both languages.</p>
+
+                <p>I don't know how much of the improvement came from starting over with plain Whisper. We also gave it a lot more conversational Dutch this time.</p>
+
+                <h2 id="single">A single Dutch word</h2>
+
+                <p>I went back to the transcripts to see which words we'd gained. In one interview someone speaks Dutch for 15 words before going back to Frisian. The bilingual model got the whole stretch right. That's as much credit as it would get for picking up 15 separate switches of one word each.</p>
+
+                <p>I split the words up to see how often Whisper missed a Dutch word when there was no other Dutch word next to it.</p>
+
+                <figure class="comparison">
+                    <h3>One Dutch word on its own</h3>
+                    <div class="bar"><span>Published</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 86.5%"></span></span><span class="bar-value">86.5%</span></div>
+                    <div class="bar"><span>Bilingual</span><span class="bar-track" aria-hidden="true"><span class="bar-fill is-switch" style="width: 62.9%"></span></span><span class="bar-value">62.9%</span></div>
+                    <h3>Several Dutch words in a row</h3>
+                    <div class="bar"><span>Published</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 69.3%"></span></span><span class="bar-value">69.3%</span></div>
+                    <div class="bar"><span>Bilingual</span><span class="bar-track" aria-hidden="true"><span class="bar-fill is-switch" style="width: 36.4%"></span></span><span class="bar-value">36.4%</span></div>
+                    <figcaption>Share of Dutch words each model got wrong. Of the 265 Dutch words, 89 occurred on their own and 176 in groups.</figcaption>
+                </figure>
+
+                <p>I wondered if we could teach it to switch more easily by giving it a lot more examples. This is where having two interviews with the same person came in handy.</p>
+
+                <p>During training we'd been filling Whisper's 30 seconds with clips from one interview at a time. We trained a second bilingual model on exactly the same bits of speech, only this time we alternated between that person's Frisian and Dutch interviews.</p>
+
+                <figure class="example">
+                    <div><small>One interview</small><span>Frisian · Frisian · Frisian · Frisian</span></div>
+                    <div><small>Both interviews</small><span>Frisian · <b>Dutch</b> · Frisian · <b>Dutch</b></span></div>
+                    <figcaption>One example of how we filled a 30-second recording. Each dot is a short pause between clips of the same speaker.</figcaption>
+                </figure>
+
+                <p>That gave Whisper over 38,000 extra examples of someone switching languages. It got eight more Dutch words right in the test interviews, seven of them in longer stretches of Dutch. Without the speaker who used the most Dutch, the gain shrank to three words. Both models got 12 of the 40 stretches right from beginning to end.</p>
+
+                <p>Every switch we'd added came after a short pause between clips. For the next experiment we cut individual words out of people's Dutch interviews and inserted them in the middle of Frisian sentences spoken by the same person, without a pause on either side. Some of the resulting sentences made very little sense.</p>
+
+                <p>We took two copies of the original bilingual model and trained them a little longer, one with the extra Dutch words and one without.</p>
+
+                <figure class="scores">
+                    <table>
+                        <caption>How many of the 89 single Dutch words did Whisper get right?</caption>
+                        <thead><tr><th scope="col">Experiment</th><th scope="col">Original audio</th><th scope="col">Edited audio</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">Alternating clips</th><td>33</td><td>34</td></tr>
+                            <tr><th scope="row">Inserting words</th><td>30</td><td>29</td></tr>
+                        </tbody>
+                    </table>
+                    <figcaption>In the second experiment, even the extra training on unedited audio changed the score from 33 to 30. The difference between the two versions in each row was just one word.</figcaption>
+                </figure>
+
+                <p>Neither way of adding switches helped much with single words. Both made Whisper worse at transcribing the Dutch speeches from parliament.</p>
+
+                <h2 id="frisian">Did the speaker actually switch?</h2>
+
+                <p>In one of the interviews the bilingual model wrote <i lang="nl">natuurlijk</i>, Dutch for "of course". The person who transcribed the interview wrote <i lang="fy">natuerlik</i>, the Frisian word. So did my published model.</p>
+
+                <p>If I went by the new transcript, I'd count a switch to Dutch where the transcriber heard Frisian. How often did that happen?</p>
+
+                <p>The dictionaries came in handy here after all.<label class="fn" for="sn-11">11</label><input type="checkbox" class="sn-toggle" id="sn-11" aria-label="Note 11"><span class="sidenote"><span class="n">11</span> We used the Fryske Akademy's <a href="https://github.com/PanderMusubi/frisian">Frisian word list</a> and <a href="https://github.com/OpenTaal/opentaal-wordlist">OpenTaal</a> for Dutch. Of the 10,445 words on the Frisian list alone, the published model replaced 53 with a word on the Dutch list alone. The bilingual model did that 178 times. Neither list is complete.</span> We could ignore words like <i>de</i> that appear in both. We took the words in the human transcripts that only appear in the Frisian dictionary and checked how often Whisper replaced them with words found only in the Dutch one.</p>
+
+                <p>For every thousand Frisian words I checked, the published model wrote about five in Dutch. The bilingual model wrote seventeen. Seventeen sounds like very little until you consider how rarely these speakers use Dutch.</p>
+
+                <h2 id="recordings">Frisian subtitles</h2>
+
+                <p>For subtitles I'm more interested in how much of the text I'll have to correct. In three hours of Frisian interviews the bilingual model had made over 3,000 fewer mistakes than the model I use now. How much of that would carry over to recordings from outside Boarnsterhim?</p>
+
+                <p>I went back to the 24 full recordings I used in the first post. They're from <a href="https://huggingface.co/datasets/Juvoly/Frisian-dialogue">Project FRIS</a>, where people act out conversations between doctors and patients in Frisian. Only the bilingual model had trained on Boarnsterhim, but both had heard other conversations from FRIS. I used both to subtitle the same four and a half hours of conversation.<label class="fn" for="sn-12">12</label><input type="checkbox" class="sn-toggle" id="sn-12" aria-label="Note 12"><span class="sidenote"><span class="n">12</span> The first post reported 19.3% for the published model. Here I let Whisper consider five ways to continue a sentence (<code>--beams 5</code>), which brought that down to 18.9%. For short clips I kept the default of taking its first choice each time.</span></p>
+
+                <p>The published model won on all 24 recordings. I'd given it quite a head start, though. It had heard most of the doctor-patient conversations in the training set four times. The bilingual model had heard them once.</p>
+
+                <p>For the longer run we started with plain Whisper again. We put two copies of each FRIS conversation in the training set and went through the whole set twice. That way Whisper heard the conversations four times and the interviews twice.<label class="fn" for="sn-13">13</label><input type="checkbox" class="sn-toggle" id="sn-13" aria-label="Note 13"><span class="sidenote"><span class="n">13</span> We used LoRA again. For comparison, we also trained just the decoder, the part of Whisper that writes the text. That version did worse than the published model on all 24 recordings.</span></p>
+
+                <figure class="comparison" id="longer">
+                    <h3>Subtitles for the 24 doctor-patient conversations</h3>
+                    <div class="bar"><span>Published</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 18.9%"></span></span><span class="bar-value">18.9%</span></div>
+                    <div class="bar"><span>Bilingual</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 21.7%"></span></span><span class="bar-value">21.7%</span></div>
+                    <div class="bar"><span>Longer run</span><span class="bar-track" aria-hidden="true"><span class="bar-fill is-switch" style="width: 18.9%"></span></span><span class="bar-value">18.9%</span></div>
+                    <h3>Frisian interviews</h3>
+                    <div class="bar"><span>Published</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 34.5%"></span></span><span class="bar-value">34.5%</span></div>
+                    <div class="bar"><span>Bilingual</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 25.2%"></span></span><span class="bar-value">25.2%</span></div>
+                    <div class="bar"><span>Longer run</span><span class="bar-track" aria-hidden="true"><span class="bar-fill is-switch" style="width: 22.3%"></span></span><span class="bar-value">22.3%</span></div>
+                    <h3>Dutch words in those Frisian interviews</h3>
+                    <div class="bar"><span>Published</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 75.1%"></span></span><span class="bar-value">75.1%</span></div>
+                    <div class="bar"><span>Bilingual</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: 45.3%"></span></span><span class="bar-value">45.3%</span></div>
+                    <div class="bar"><span>Longer run</span><span class="bar-track" aria-hidden="true"><span class="bar-fill is-switch" style="width: 50.9%"></span></span><span class="bar-value">50.9%</span></div>
+                    <figcaption>The first two charts show word error rates. The third shows the percentage of the 265 Dutch words each model missed. Shorter bars are better.</figcaption>
+                </figure>
+
+                <p>The longer run beat the first bilingual model on all 24 recordings. Over nearly 49,000 words it made eleven fewer mistakes than the published model. I'd call that a tie.<label class="fn" for="sn-14">14</label><input type="checkbox" class="sn-toggle" id="sn-14" aria-label="Note 14"><span class="sidenote"><span class="n">14</span> The longer run did better on 11 recordings and the published model did better on 13. I only scored the text of the subtitles.</span></p>
+
+                <p>Compared with the first bilingual model, the longer run made over a thousand fewer mistakes in the Frisian interviews. But it missed 15 more of the Dutch words, 13 of them in longer stretches of Dutch.</p>
+
+                <p>I checked the same 10,445 Frisian words again. The first bilingual model had replaced 178 of them with Dutch words. The longer run did that 83 times.</p>
+
+                <h2 id="public">Dutch outside parliament</h2>
+
+                <p>I'd need written permission from the Dutch Language Institute to share a model trained on the <a href="http://hdl.handle.net/10032/tm-a3-c6">Boarnsterhim interviews</a>. Could I get the same result with recordings anyone can download?</p>
+
+                <p>We took out the Boarnsterhim interviews in both languages and repeated the longer run with FRIS, Common Voice and the eight hours of speeches from the European Parliament.<label class="fn" for="sn-15">15</label><input type="checkbox" class="sn-toggle" id="sn-15" aria-label="Note 15"><span class="sidenote"><span class="n">15</span> The word error rate was 13.8% on Dutch speeches and 67.5% on Dutch interviews. On the full Frisian conversations it was 19.2%.</span></p>
+
+                <p>I looked up <i lang="nl">ik ben</i> ("I am") in the Dutch transcripts. In Frisian you change one letter and get <i lang="fy">ik bin</i>. Of the eight clips from parliament where someone said <i lang="nl">ik ben</i>, this model got the phrase right in six. I tried the same search in the interviews conducted in Dutch.</p>
+
+                <figure class="scores phrase" id="ik-ben">
+                    <table>
+                        <caption>What did Whisper write in the 48 Dutch interview clips containing <i lang="nl">ik ben</i>?</caption>
+                        <colgroup><col><col span="3"></colgroup>
+                        <thead>
+                            <tr>
+                                <th scope="col">Model</th>
+                                <th scope="col" lang="nl"><span class="nl"></span>ik ben</th>
+                                <th scope="col" lang="fy"><span class="fy"></span>ik bin</th>
+                                <th scope="col"><span class="other"></span>Neither</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><th scope="row">Plain Whisper</th><td>41</td><td>0</td><td>7</td></tr>
+                            <tr class="strip" aria-hidden="true"><td colspan="4"><div class="track"><span class="nl" style="--clips: 41"></span><span class="other" style="--clips: 7"></span></div></td></tr>
+                            <tr><th scope="row">Published</th><td>0</td><td>45</td><td>3</td></tr>
+                            <tr class="strip" aria-hidden="true"><td colspan="4"><div class="track"><span class="fy" style="--clips: 45"></span><span class="other" style="--clips: 3"></span></div></td></tr>
+                            <tr><th scope="row">Trained on speeches</th><td>0</td><td>42</td><td>6</td></tr>
+                            <tr class="strip" aria-hidden="true"><td colspan="4"><div class="track"><span class="fy" style="--clips: 42"></span><span class="other" style="--clips: 6"></span></div></td></tr>
+                            <tr><th scope="row">Trained on interviews</th><td>21</td><td>27</td><td>0</td></tr>
+                            <tr class="strip" aria-hidden="true"><td colspan="4"><div class="track"><span class="nl" style="--clips: 21"></span><span class="fy" style="--clips: 27"></span></div></td></tr>
+                        </tbody>
+                    </table>
+                    <figcaption>Each row covers the same 48 clips from seven speakers. The last two rows compare the two longer training runs.</figcaption>
+                </figure>
+
+                <p>Plain Whisper got <i lang="nl">ik ben</i> right in 41 of the 48 clips. After I taught it Frisian it wrote <i lang="fy">ik bin</i> almost every time. The eight hours of Dutch speeches barely changed that. The model trained on interviews got the Dutch phrase right in nearly half the clips.</p>
+
+                <p>In the Frisian interviews, the model trained on speeches got 75 of the 265 Dutch words right. The one trained on interviews got 130. I can't tell how much of that difference came from the way people spoke. We'd given the second model 35 hours of Dutch instead of eight, and another 35 hours of Frisian from the same people.</p>
+
+                <h2 id="averaging">What I can publish</h2>
+
+                <p>Plain Whisper got 186 of the Dutch words right before I taught it Frisian. I wondered how many I could get back by undoing some of that training.</p>
+
+                <p>When you train Whisper you change the values of the numbers it uses to make predictions. These are called weights. Since I started with <a href="https://huggingface.co/openai/whisper-large-v3-turbo">OpenAI's original Whisper</a> and published <a href="https://huggingface.co/nielsjaspers/whisper-large-v3-turbo-fy">the result</a>, we have a before and after for every single weight. If a number went from 1 to 2 during training, you could put it back at 1.9. Do that for all the weights and you've undone a tenth of each change.<label class="fn" for="sn-16">16</label><input type="checkbox" class="sn-toggle" id="sn-16" aria-label="Note 16"><span class="sidenote"><span class="n">16</span> Mitchell Wortsman et al., <a href="https://arxiv.org/abs/2109.01903">Robust fine-tuning of zero-shot models</a> (CVPR 2022)</span> Once both models were in memory this took about two seconds on my Mac.</p>
+
+                <p>We tried a few different mixes. The more of the original Whisper I put back in, the more Dutch I got, including in places where the person had spoken Frisian.</p>
+
+                <figure class="scores">
+                    <table>
+                        <caption>Mixing the published model with plain Whisper</caption>
+                        <thead><tr><th scope="col">Plain Whisper in mix</th><th scope="col">Dutch words missed</th><th scope="col">Frisian written as Dutch</th><th scope="col">Errors on FRIS</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">None</th><td>199</td><td>53</td><td>18.9%</td></tr>
+                            <tr><th scope="row">10%</th><td>183</td><td>72</td><td>18.8%</td></tr>
+                            <tr><th scope="row">15%</th><td>176</td><td>89</td><td>18.9%</td></tr>
+                            <tr><th scope="row">20%</th><td>165</td><td>129</td><td>19.7%</td></tr>
+                        </tbody>
+                    </table>
+                    <figcaption>We counted how many of the 265 Dutch words Whisper missed and how many of the 10,445 Frisian words it replaced with Dutch ones. The last column shows the word error rate on the 24 full recordings with <code>--beams 5</code>. Lower is better throughout.</figcaption>
+                </figure>
+
+                <p>With 15% of plain Whisper mixed back in, the model missed 23 fewer Dutch words than my published model. The dictionaries also flagged 36 more cases where Whisper wrote Dutch in place of Frisian.<label class="fn" for="sn-17">17</label><input type="checkbox" class="sn-toggle" id="sn-17" aria-label="Note 17"><span class="sidenote"><span class="n">17</span> Leaving out the speaker who used the most Dutch, the mix missed seven fewer Dutch words than the published model. The longer bilingual run missed 28 fewer on those same eight speakers.</span></p>
+
+                <p>On the full FRIS recordings the 15% mix made one fewer mistake than the published model. When I ran both again with the default settings, the mix made 323 more mistakes and produced nine subtitles that started and ended at the same time.</p>
+
+                <p>I might put the 10% or 15% version on Hugging Face as a separate experiment. I picked those two by looking at the test results, so I'd want to try them on new speakers before replacing the published model.</p>
+
+                <h2 id="switching">How well does it switch?</h2>
+
+                <p>Whisper can switch to Dutch and back in the middle of a Frisian sentence without me telling it where to switch. How often it gets the words right depends quite a bit on how long the speaker stays in Dutch. The bilingual model we trained for longer got over half the Dutch words right when several came in a row. On single words my published model got about one in seven right. The longer run got one in three.</p>
+
+                <p>I'd use the longer bilingual model for the interviews. It made the fewest mistakes overall and picked up about twice as many Dutch words as my published model. For Frisian subtitles I'll keep using the published one.</p>
+
+                <p>I'm curious how much of that improvement I could get with eight hours of conversational Dutch. I'd train Whisper on the same Frisian recordings from FRIS and Common Voice and swap the eight hours of speeches for eight hours of Dutch interviews. I'd leave the Frisian interviews out of both runs.</p>
+
+                <p>I'd start by comparing the two models on the 89 Dutch words people used on their own. Then I'd try it on conversations recorded outside Boarnsterhim. If it helps there too, I'd have a good reason to record some Dutch for a Frisian subtitle model.</p>
+
+                <h2 id="references">References</h2>
+                <ul class="refs">
+                    <li>Alec Radford et al., <a href="https://arxiv.org/abs/2212.04356">Robust Speech Recognition via Large-Scale Weak Supervision</a> (2022)</li>
+                    <li>OpenAI, <a href="https://huggingface.co/openai/whisper-large-v3-turbo">whisper-large-v3-turbo</a> (2024), MIT license</li>
+                    <li>Emre Yılmaz et al., <a href="https://aclanthology.org/L16-1739/">A Longitudinal Bilingual Frisian-Dutch Radio Broadcast Database Designed for Code-Switching Research</a> (LREC 2016)</li>
+                    <li>Boarnsterhim Corpus (Version 2.0) (2025) [Data set]. Available at the Dutch Language Institute: <a href="http://hdl.handle.net/10032/tm-a3-c6">hdl.handle.net/10032/tm-a3-c6</a>. Fryske Akademy.</li>
+                    <li>Marjoleine Sloos, Eduard Drenth, Wilbert Heeringa, <a href="https://aclanthology.org/L18-1232/">The Boarnsterhim Corpus: A Bilingual Frisian-Dutch Panel and Trend Study</a> (LREC 2018)</li>
+                    <li>Reihaneh Amooie et al., <a href="https://doi.org/10.1109/ICASSP49660.2025.10889692">Enhancing Standard and Dialectal Frisian ASR: Multilingual Fine-tuning and Language Identification for Improved Low-resource Performance</a> (ICASSP 2025), preprint: <a href="https://arxiv.org/abs/2502.04883">arXiv:2502.04883</a>, model: <a href="https://huggingface.co/Reihaneh/wav2vec2_fy_nl_best_frisian_1">Reihaneh/wav2vec2_fy_nl_best_frisian_1</a></li>
+                    <li>Changhan Wang et al., <a href="https://arxiv.org/abs/2101.00390">VoxPopuli: A Large-Scale Multilingual Speech Corpus for Representation Learning, Semi-Supervised Learning and Interpretation</a> (ACL 2021), data: <a href="https://huggingface.co/datasets/facebook/voxpopuli">facebook/voxpopuli</a></li>
+                    <li>Juvoly, <a href="https://huggingface.co/datasets/Juvoly/Frisian-dialogue">Project FRIS Frisian dialogue corpus</a> (2025), CC BY-SA 4.0</li>
+                    <li>Rosana Ardila et al., <a href="https://arxiv.org/abs/1912.06670">Common Voice: A Massively-Multilingual Speech Corpus</a> (2020). Frisian Common Voice 22 via <a href="https://huggingface.co/datasets/LokaalHub/frisian-asr-cv22">LokaalHub/frisian-asr-cv22</a>, CC0.</li>
+                    <li>Edward J. Hu et al., <a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a> (2021)</li>
+                    <li>Fryske Akademy, <a href="https://github.com/PanderMusubi/frisian/blob/0b07c22c42d114a99ae318ef54ea220d91bb09f1/generated/fy_NL.dic">Frisian word list</a> via <a href="https://github.com/PanderMusubi/frisian">PanderMusubi/frisian</a></li>
+                    <li>OpenTaal, <a href="https://github.com/OpenTaal/opentaal-wordlist/blob/b250510dda431785f962019167d1415198ff3905/wordlist.txt">Dutch word list</a></li>
+                    <li>Mitchell Wortsman et al., <a href="https://arxiv.org/abs/2109.01903">Robust fine-tuning of zero-shot models</a> (CVPR 2022)</li>
+                </ul>
+            </div>
+        </article>
+    </div>
+</main>
+    <script src="../assets/site.js" defer></script>
+    <script src="../assets/post.js" defer></script>
+</body>
+</html>
